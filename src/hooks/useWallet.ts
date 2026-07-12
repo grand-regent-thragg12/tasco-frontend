@@ -23,6 +23,12 @@ interface WalletState {
   publicKey: string | null;
   connecting: boolean;
   error: string | null;
+  networkMismatch: boolean;
+}
+
+async function checkNetworkMismatch(): Promise<boolean> {
+  const { networkPassphrase } = await kit.getNetwork();
+  return networkPassphrase !== getNetworkPassphrase();
 }
 
 export function useWallet() {
@@ -31,6 +37,7 @@ export function useWallet() {
     publicKey: null,
     connecting: false,
     error: null,
+    networkMismatch: false,
   });
 
   useEffect(() => {
@@ -38,8 +45,9 @@ export function useWallet() {
     if (!storedWalletId) return;
 
     kit.getAddress()
-      .then(({ address }) => {
-        setState((prev) => ({ ...prev, connected: true, publicKey: address }));
+      .then(async ({ address }) => {
+        const networkMismatch = await checkNetworkMismatch();
+        setState((prev) => ({ ...prev, connected: true, publicKey: address, networkMismatch }));
       })
       .catch(() => {
         localStorage.removeItem(STORAGE_KEY);
@@ -54,7 +62,8 @@ export function useWallet() {
           kit.setWallet(option.id);
           localStorage.setItem(STORAGE_KEY, option.id);
           const { address } = await kit.getAddress();
-          setState({ connected: true, publicKey: address, connecting: false, error: null });
+          const networkMismatch = await checkNetworkMismatch();
+          setState({ connected: true, publicKey: address, connecting: false, error: null, networkMismatch });
         },
       });
       // The modal can resolve without ever invoking onWalletSelected (e.g. the
@@ -71,12 +80,17 @@ export function useWallet() {
 
   const disconnect = useCallback(async () => {
     localStorage.removeItem(STORAGE_KEY);
-    setState({ connected: false, publicKey: null, connecting: false, error: null });
+    setState({ connected: false, publicKey: null, connecting: false, error: null, networkMismatch: false });
   }, []);
 
   const signTransaction = useCallback(async (xdr: string): Promise<string> => {
     if (!state.publicKey) {
       throw new Error("Connect a wallet before signing a transaction.");
+    }
+    if (await checkNetworkMismatch()) {
+      throw new Error(
+        `Your wallet is connected to a different network than this app (expected ${STELLAR_NETWORK}). Switch networks in your wallet before signing.`,
+      );
     }
     const { signedTxXdr } = await kit.signTransaction(xdr, {
       address: state.publicKey,
@@ -91,6 +105,7 @@ export function useWallet() {
       publicKey: state.publicKey,
       connecting: state.connecting,
       error: state.error,
+      networkMismatch: state.networkMismatch,
       network: STELLAR_NETWORK,
       connect,
       disconnect,
