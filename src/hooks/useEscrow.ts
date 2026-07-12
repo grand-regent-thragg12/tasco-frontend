@@ -29,18 +29,24 @@ export function useEscrow() {
 
   const runEscrowAction = useCallback(
     async (action: EscrowAction, params: EscrowParams) => {
+      setError(null);
+      setState("building");
+      setTxHash(null);
+
       if (!publicKey) {
-        throw new Error("Connect a wallet before performing an escrow action.");
+        const message = "Connect a wallet before performing an escrow action.";
+        setState("failed");
+        setError(message);
+        throw new Error(message);
       }
 
       const { valid, error: contractError } = validateContractAddress(CONTRACT_ADDRESS);
       if (!valid) {
-        throw new Error(contractError ?? "Invalid escrow contract address.");
+        const message = contractError ?? "Invalid escrow contract address.";
+        setState("failed");
+        setError(message);
+        throw new Error(message);
       }
-
-      setError(null);
-      setState("building");
-      setTxHash(null);
 
       try {
         const server = getServer(STELLAR_NETWORK);
