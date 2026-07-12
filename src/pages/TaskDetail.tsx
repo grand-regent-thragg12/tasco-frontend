@@ -83,7 +83,15 @@ export function TaskDetail() {
             task={task}
             action="release"
             tipAmount={tip.enabled ? tip.computeTipAmount(Number(task.amount)).toString() : undefined}
-            onSuccess={() => updateTaskStatus.mutate({ taskId: task.id, status: "paid" })}
+            onSuccess={() =>
+              updateTaskStatus.mutate({
+                taskId: task.id,
+                status: "paid",
+                tipAmount: tip.enabled
+                  ? tip.computeTipAmount(Number(task.amount)).toString()
+                  : undefined,
+              })
+            }
           />
         </div>
       )}

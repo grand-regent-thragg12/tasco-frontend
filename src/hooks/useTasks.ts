@@ -42,10 +42,18 @@ export function useTasks() {
   });
 
   const updateTaskStatus = useMutation({
-    mutationFn: ({ taskId, status }: { taskId: string; status: TaskStatus }) =>
+    mutationFn: ({
+      taskId,
+      status,
+      tipAmount,
+    }: {
+      taskId: string;
+      status: TaskStatus;
+      tipAmount?: string;
+    }) =>
       fetchJson<Task>(`/tasks/${taskId}/status`, {
         method: "PATCH",
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, ...(tipAmount ? { tipAmount } : {}) }),
       }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TASKS_KEY }),
   });
