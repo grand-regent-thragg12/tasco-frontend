@@ -57,6 +57,9 @@ export function useWallet() {
           setState({ connected: true, publicKey: address, connecting: false, error: null });
         },
       });
+      // The modal can resolve without ever invoking onWalletSelected (e.g. the
+      // user closes it without picking a wallet) — stop the spinner in that case.
+      setState((prev) => (prev.connected ? prev : { ...prev, connecting: false }));
     } catch (err) {
       setState((prev) => ({
         ...prev,
