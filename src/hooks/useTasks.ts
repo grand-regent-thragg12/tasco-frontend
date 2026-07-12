@@ -10,7 +10,11 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   });
   if (!res.ok) {
-    throw new Error(`Request to ${path} failed with status ${res.status}`);
+    const body = await res.json().catch(() => null);
+    const message =
+      (body && typeof body === "object" && "message" in body && String(body.message)) ||
+      `Request to ${path} failed with status ${res.status}`;
+    throw new Error(message);
   }
   return res.json() as Promise<T>;
 }
