@@ -43,6 +43,7 @@ export function TipToggle({ baseAmount, asset, tip }: TipToggleProps) {
             <button
               type="button"
               onClick={() => setMode("percentage")}
+              aria-pressed={mode === "percentage"}
               className={`rounded-md px-2 py-1 text-xs font-medium ${
                 mode === "percentage" ? "bg-brand-100 text-brand-700 dark:bg-brand-900/40" : "text-slate-500"
               }`}
@@ -52,6 +53,7 @@ export function TipToggle({ baseAmount, asset, tip }: TipToggleProps) {
             <button
               type="button"
               onClick={() => setMode("fixed")}
+              aria-pressed={mode === "fixed"}
               className={`rounded-md px-2 py-1 text-xs font-medium ${
                 mode === "fixed" ? "bg-brand-100 text-brand-700 dark:bg-brand-900/40" : "text-slate-500"
               }`}
@@ -67,6 +69,7 @@ export function TipToggle({ baseAmount, asset, tip }: TipToggleProps) {
                   key={preset}
                   type="button"
                   onClick={() => setValue(preset)}
+                  aria-pressed={value === preset}
                   className={`rounded-full border px-3 py-1 text-xs font-medium ${
                     value === preset
                       ? "border-brand-500 bg-brand-500 text-white"

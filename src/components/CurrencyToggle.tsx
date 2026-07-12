@@ -13,6 +13,7 @@ export function CurrencyToggle({ value, onChange }: CurrencyToggleProps) {
         <button
           key={asset}
           type="button"
+          aria-pressed={value === asset}
           onClick={() => onChange(asset)}
           className={`rounded-md px-3 py-1 text-sm font-medium transition-colors ${
             value === asset

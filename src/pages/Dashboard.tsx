@@ -53,6 +53,7 @@ export function Dashboard() {
               <button
                 key={r}
                 onClick={() => setRole(r)}
+                aria-pressed={role === r}
                 className={`rounded-md px-3 py-1 text-sm font-medium capitalize ${
                   role === r
                     ? "bg-brand-500 text-white"
@@ -86,6 +87,7 @@ export function Dashboard() {
             <button
               key={status}
               onClick={() => setStatusFilter(status)}
+              aria-pressed={statusFilter === status}
               className={`rounded-full px-3 py-1 text-xs font-medium ${
                 statusFilter === status
                   ? "bg-brand-500 text-white"
