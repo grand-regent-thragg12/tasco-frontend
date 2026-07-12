@@ -4,6 +4,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { CreateTask } from "./pages/CreateTask";
 import { TaskDetail } from "./pages/TaskDetail";
 import { Profile } from "./pages/Profile";
+import { NotFound } from "./pages/NotFound";
 import { WalletConnector } from "./components/WalletConnector";
 
 const NAV_LINKS = [
@@ -48,6 +49,7 @@ function App() {
           <Route path="/tasks/new" element={<CreateTask />} />
           <Route path="/tasks/:taskId" element={<TaskDetail />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </div>
