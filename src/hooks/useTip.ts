@@ -7,9 +7,15 @@ const PRESET_PERCENTAGES = [0, 5, 10, 15, 20];
 export function useTip() {
   const [enabled, setEnabled] = useState(false);
   const [mode, setMode] = useState<TipMode>("percentage");
-  const [value, setValue] = useState(10);
+  const [value, setValueState] = useState(10);
 
   const toggle = useCallback(() => setEnabled((prev) => !prev), []);
+
+  // Clamp at the source so the displayed value never shows a negative tip
+  // that computeTipAmount would silently zero out anyway.
+  const setValue = useCallback((next: number) => {
+    setValueState(Number.isFinite(next) ? Math.max(0, next) : 0);
+  }, []);
 
   const computeTipAmount = useCallback(
     (baseAmount: number) => {
@@ -36,6 +42,6 @@ export function useTip() {
       computeTipAmount,
       computeTotal,
     }),
-    [enabled, mode, value, toggle, computeTipAmount, computeTotal],
+    [enabled, mode, value, toggle, setValue, computeTipAmount, computeTotal],
   );
 }
