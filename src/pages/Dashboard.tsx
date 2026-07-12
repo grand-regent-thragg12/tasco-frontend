@@ -24,13 +24,18 @@ export function Dashboard() {
   const [asset, setAsset] = useState<Asset>("XLM");
   const [statusFilter, setStatusFilter] = useState<TaskStatus | "all">("all");
 
-  const scopedTasks = useMemo<Task[]>(() => {
+  const ownedTasks = useMemo<Task[]>(() => {
     const all = tasks.data ?? [];
-    const owned = all.filter((task) =>
+    return all.filter((task) =>
       role === "client" ? task.clientAddress === publicKey : task.freelancerAddress === publicKey,
     );
-    return statusFilter === "all" ? owned : owned.filter((task) => task.status === statusFilter);
-  }, [tasks.data, role, publicKey, statusFilter]);
+  }, [tasks.data, role, publicKey]);
+
+  const scopedTasks = useMemo<Task[]>(
+    () =>
+      statusFilter === "all" ? ownedTasks : ownedTasks.filter((task) => task.status === statusFilter),
+    [ownedTasks, statusFilter],
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -71,7 +76,7 @@ export function Dashboard() {
 
       {role === "freelancer" && (
         <div className="mt-6">
-          <EarningsDashboard tasks={tasks.data ?? []} asset={asset} />
+          <EarningsDashboard tasks={ownedTasks} asset={asset} />
         </div>
       )}
 
