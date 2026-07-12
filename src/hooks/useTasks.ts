@@ -50,7 +50,16 @@ export function useTasks() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TASKS_KEY }),
   });
 
-  return { tasks, createTask, updateTaskStatus };
+  const acceptTask = useMutation({
+    mutationFn: ({ taskId, freelancerAddress }: { taskId: string; freelancerAddress: string }) =>
+      fetchJson<Task>(`/tasks/${taskId}/accept`, {
+        method: "PATCH",
+        body: JSON.stringify({ freelancerAddress, status: "in_progress" }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: TASKS_KEY }),
+  });
+
+  return { tasks, createTask, updateTaskStatus, acceptTask };
 }
 
 export function useTask(taskId: string | undefined) {

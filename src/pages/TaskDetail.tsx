@@ -12,8 +12,8 @@ import { formatAmount, formatDate, truncateAddress } from "../utils/format";
 export function TaskDetail() {
   const { taskId } = useParams<{ taskId: string }>();
   const { data: task, isLoading } = useTask(taskId);
-  const { updateTaskStatus } = useTasks();
-  const { publicKey } = useWallet();
+  const { updateTaskStatus, acceptTask } = useTasks();
+  const { publicKey, connected } = useWallet();
   const queryClient = useQueryClient();
   const tip = useTip();
 
@@ -46,6 +46,18 @@ export function TaskDetail() {
       </div>
 
       <StatusPipeline status={task.status} />
+
+      {!isClient && !task.freelancerAddress && task.status === "open" && (
+        <button
+          onClick={() =>
+            publicKey && acceptTask.mutate({ taskId: task.id, freelancerAddress: publicKey })
+          }
+          disabled={!connected || acceptTask.isPending}
+          className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:cursor-not-allowed disabled:bg-brand-300"
+        >
+          {connected ? "Accept This Task" : "Connect a wallet to accept this task"}
+        </button>
+      )}
 
       {isFreelancer && task.status === "in_progress" && (
         <button
