@@ -28,6 +28,7 @@ export function CreateTask() {
   const [amount, setAmount] = useState("");
   const [deadline, setDeadline] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const validators: Record<number, () => boolean> = {
     0: () => {
@@ -56,15 +57,20 @@ export function CreateTask() {
 
   const handleSubmit = async () => {
     if (!publicKey) return;
-    const task = await createTask.mutateAsync({
-      title,
-      description,
-      asset,
-      amount,
-      deadline,
-      clientAddress: publicKey,
-    });
-    navigate(`/tasks/${task.id}`);
+    setSubmitError(null);
+    try {
+      const task = await createTask.mutateAsync({
+        title,
+        description,
+        asset,
+        amount,
+        deadline,
+        clientAddress: publicKey,
+      });
+      navigate(`/tasks/${task.id}`);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to create task. Please try again.");
+    }
   };
 
   return (
@@ -158,6 +164,8 @@ export function CreateTask() {
           </div>
         )}
       </div>
+
+      {submitError && <p className="mt-4 text-sm text-red-500">{submitError}</p>}
 
       <div className="mt-8 flex justify-between">
         <Button variant="secondary" onClick={goBack} disabled={step === 0}>
