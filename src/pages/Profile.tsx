@@ -7,7 +7,7 @@ import { TransactionRow } from "../components/TransactionRow";
 import { WalletConnector } from "../components/WalletConnector";
 import { BACKEND_URL } from "../utils/constants";
 import type { Asset, TascoTransaction } from "../types";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 async function fetchTransactions(publicKey: string): Promise<TascoTransaction[]> {
   const res = await fetch(`${BACKEND_URL}/wallets/${publicKey}/transactions`);
@@ -19,6 +19,14 @@ export function Profile() {
   const { publicKey, connected, network } = useWallet();
   const { tasks } = useTasks();
   const [asset, setAsset] = useState<Asset>("XLM");
+
+  const ownedTasks = useMemo(
+    () =>
+      (tasks.data ?? []).filter(
+        (task) => task.clientAddress === publicKey || task.freelancerAddress === publicKey,
+      ),
+    [tasks.data, publicKey],
+  );
 
   const transactions = useQuery({
     queryKey: ["transactions", publicKey],
@@ -48,7 +56,7 @@ export function Profile() {
         <CurrencyToggle value={asset} onChange={setAsset} />
       </div>
 
-      <EarningsDashboard tasks={tasks.data ?? []} asset={asset} />
+      <EarningsDashboard tasks={ownedTasks} asset={asset} />
 
       <div>
         <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-100">
