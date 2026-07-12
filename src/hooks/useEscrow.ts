@@ -84,10 +84,19 @@ export function useEscrow() {
         );
         setTxHash(submission.hash);
 
+        const MAX_POLL_ATTEMPTS = 20;
         let confirmed = await server.getTransaction(submission.hash);
-        while (confirmed.status === "NOT_FOUND") {
+        let attempts = 0;
+        while (confirmed.status === "NOT_FOUND" && attempts < MAX_POLL_ATTEMPTS) {
           await new Promise((resolve) => setTimeout(resolve, 1500));
           confirmed = await server.getTransaction(submission.hash);
+          attempts += 1;
+        }
+
+        if (confirmed.status === "NOT_FOUND") {
+          throw new Error(
+            `Transaction ${action} was submitted (hash ${submission.hash}) but confirmation timed out. Check the explorer before retrying.`,
+          );
         }
 
         if (confirmed.status !== "SUCCESS") {
