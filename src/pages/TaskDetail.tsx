@@ -1,4 +1,5 @@
 import { useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTask, useTasks } from "../hooks/useTasks";
 import { useTip } from "../hooks/useTip";
 import { useWallet } from "../hooks/useWallet";
@@ -13,6 +14,7 @@ export function TaskDetail() {
   const { data: task, isLoading } = useTask(taskId);
   const { updateTaskStatus } = useTasks();
   const { publicKey } = useWallet();
+  const queryClient = useQueryClient();
   const tip = useTip();
 
   if (isLoading) {
@@ -55,7 +57,11 @@ export function TaskDetail() {
       )}
 
       {isClient && task.status === "open" && (
-        <EscrowFlow task={task} action="deposit" />
+        <EscrowFlow
+          task={task}
+          action="deposit"
+          onSuccess={() => updateTaskStatus.mutate({ taskId: task.id, status: "in_progress" })}
+        />
       )}
 
       {isClient && task.status === "submitted" && (
@@ -65,12 +71,17 @@ export function TaskDetail() {
             task={task}
             action="release"
             tipAmount={tip.enabled ? tip.computeTipAmount(Number(task.amount)).toString() : undefined}
+            onSuccess={() => updateTaskStatus.mutate({ taskId: task.id, status: "paid" })}
           />
         </div>
       )}
 
       {isFreelancer && task.status === "paid" && (
-        <EscrowFlow task={task} action="withdraw" />
+        <EscrowFlow
+          task={task}
+          action="withdraw"
+          onSuccess={() => queryClient.invalidateQueries({ queryKey: ["tasks"] })}
+        />
       )}
     </div>
   );
