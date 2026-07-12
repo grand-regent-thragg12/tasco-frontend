@@ -64,7 +64,9 @@ export function CreateTask() {
         description,
         asset,
         amount,
-        deadline,
+        // datetime-local has no timezone info; interpret it in the user's
+        // local time and send an unambiguous ISO-8601 UTC timestamp.
+        deadline: new Date(deadline).toISOString(),
         clientAddress: publicKey,
       });
       navigate(`/tasks/${task.id}`);
