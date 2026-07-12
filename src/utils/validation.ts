@@ -46,7 +46,9 @@ export function validateDeadline(deadline: string): ValidationResult {
 }
 
 export function validateStellarAddress(address: string): ValidationResult {
-  if (!StrKey.isValidEd25519PublicKey(address)) {
+  const isValid =
+    StrKey.isValidEd25519PublicKey(address) || StrKey.isValidMed25519PublicKey(address);
+  if (!isValid) {
     return { valid: false, error: "Enter a valid Stellar public key." };
   }
   return { valid: true };
